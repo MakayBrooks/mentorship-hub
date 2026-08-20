@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
 
-export default function VideosSection({ userId }: { userId: string }) {
+export default function VideosSection() {
   const [videos, setVideos] = useState<any[]>([])
   const [videoUrl, setVideoUrl] = useState('')
   const [videoTitle, setVideoTitle] = useState('')
@@ -11,20 +10,14 @@ export default function VideosSection({ userId }: { userId: string }) {
 
   useEffect(() => {
     loadVideos()
-  }, [userId])
+  }, [])
 
   const loadVideos = async () => {
     setLoading(true)
-    const { data, error } = await supabase
-      .from('videos')
-      .select('*')
-      .eq('user_id', userId)
-      .order('added_at', { ascending: false })
-
-    if (error) {
-      console.error('Error loading videos:', error)
-    } else {
-      setVideos(data || [])
+    const res = await fetch('/api/videos')
+    if (res.ok) {
+      const { videos } = await res.json()
+      setVideos(videos)
     }
     setLoading(false)
   }
@@ -33,41 +26,28 @@ export default function VideosSection({ userId }: { userId: string }) {
     e.preventDefault()
     if (!videoUrl.trim() || !videoTitle.trim()) return
 
-    const { data, error } = await supabase
-      .from('videos')
-      .insert([{ user_id: userId, video_url: videoUrl, title: videoTitle, watched: false, added_at: new Date().toISOString() }])
-      .select()
+    const res = await fetch('/api/videos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: videoTitle, videoUrl }),
+    })
 
-    if (error) {
-      console.error('Error adding video:', error)
-    } else {
-      setVideos([data[0], ...videos])
+    if (res.ok) {
+      const { video } = await res.json()
+      setVideos([video, ...videos])
       setVideoUrl('')
       setVideoTitle('')
     }
   }
 
   const handleMarkWatched = async (videoId: string) => {
-    const { error } = await supabase
-      .from('videos')
-      .update({ watched: true, watched_at: new Date().toISOString() })
-      .eq('id', videoId)
-
-    if (error) {
-      console.error('Error marking video watched:', error)
-    } else {
-      loadVideos()
-    }
+    const res = await fetch(`/api/videos/${videoId}`, { method: 'PATCH' })
+    if (res.ok) await loadVideos()
   }
 
   const handleDeleteVideo = async (videoId: string) => {
-    const { error } = await supabase.from('videos').delete().eq('id', videoId)
-
-    if (error) {
-      console.error('Error deleting video:', error)
-    } else {
-      setVideos(videos.filter((v) => v.id !== videoId))
-    }
+    const res = await fetch(`/api/videos/${videoId}`, { method: 'DELETE' })
+    if (res.ok) setVideos(videos.filter((v) => v.id !== videoId))
   }
 
   return (
@@ -112,7 +92,7 @@ export default function VideosSection({ userId }: { userId: string }) {
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <h4 className="text-lg font-semibold text-gray-900">{video.title}</h4>
-                  <p className="text-gray-600 text-sm mt-1 break-all">{video.video_url}</p>
+                  <p className="text-gray-600 text-sm mt-1 break-all">{video.videoUrl}</p>
                   {video.watched && <span className="inline-block mt-2 bg-green-100 text-green-800 px-3 py-1 rounded text-sm">Watched</span>}
                 </div>
               </div>

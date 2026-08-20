@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
 
-export default function NotesSection({ userId }: { userId: string }) {
+export default function NotesSection() {
   const [notes, setNotes] = useState<any[]>([])
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
@@ -12,20 +11,14 @@ export default function NotesSection({ userId }: { userId: string }) {
 
   useEffect(() => {
     loadNotes()
-  }, [userId])
+  }, [])
 
   const loadNotes = async () => {
     setLoading(true)
-    const { data, error } = await supabase
-      .from('notes')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-
-    if (error) {
-      console.error('Error loading notes:', error)
-    } else {
-      setNotes(data || [])
+    const res = await fetch('/api/notes')
+    if (res.ok) {
+      const { notes } = await res.json()
+      setNotes(notes)
     }
     setLoading(false)
   }
@@ -34,15 +27,15 @@ export default function NotesSection({ userId }: { userId: string }) {
     e.preventDefault()
     if (!title.trim() || !content.trim()) return
 
-    const { data, error } = await supabase
-      .from('notes')
-      .insert([{ user_id: userId, title, content, created_at: new Date().toISOString() }])
-      .select()
+    const res = await fetch('/api/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, content }),
+    })
 
-    if (error) {
-      console.error('Error adding note:', error)
-    } else {
-      setNotes([data[0], ...notes])
+    if (res.ok) {
+      const { note } = await res.json()
+      setNotes([note, ...notes])
       setTitle('')
       setContent('')
     }
@@ -51,15 +44,14 @@ export default function NotesSection({ userId }: { userId: string }) {
   const handleUpdateNote = async () => {
     if (!editingId || !title.trim() || !content.trim()) return
 
-    const { error } = await supabase
-      .from('notes')
-      .update({ title, content, updated_at: new Date().toISOString() })
-      .eq('id', editingId)
+    const res = await fetch(`/api/notes/${editingId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, content }),
+    })
 
-    if (error) {
-      console.error('Error updating note:', error)
-    } else {
-      loadNotes()
+    if (res.ok) {
+      await loadNotes()
       setTitle('')
       setContent('')
       setEditingId(null)
@@ -67,13 +59,8 @@ export default function NotesSection({ userId }: { userId: string }) {
   }
 
   const handleDeleteNote = async (noteId: string) => {
-    const { error } = await supabase.from('notes').delete().eq('id', noteId)
-
-    if (error) {
-      console.error('Error deleting note:', error)
-    } else {
-      setNotes(notes.filter((n) => n.id !== noteId))
-    }
+    const res = await fetch(`/api/notes/${noteId}`, { method: 'DELETE' })
+    if (res.ok) setNotes(notes.filter((n) => n.id !== noteId))
   }
 
   const startEdit = (note: any) => {
