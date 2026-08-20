@@ -1,0 +1,94 @@
+═══════════════════════════════════════════════════════════════════════════
+  MENTORSHIP HUB - QUICK DEPLOYMENT REFERENCE
+═══════════════════════════════════════════════════════════════════════════
+
+🚀 PHASE 1: GITHUB (2 min) - Run on your machine
+─────────────────────────────────────────────────
+cd ~/Desktop/mentorship-hub-repo
+git branch -M main
+git remote add origin https://github.com/MakayBrooks/mentorship-hub.git
+git push -u origin main
+
+📊 PHASE 2: SUPABASE (5 min) - Web UI
+─────────────────────────────────────────────────
+1. Create project at supabase.com
+2. Go to SQL Editor
+3. Copy entire content of: supabase-migrations.sql
+4. Paste in SQL Editor and click Run
+5. Save these 3 keys from Settings → API:
+   - NEXT_PUBLIC_SUPABASE_URL
+   - NEXT_PUBLIC_SUPABASE_ANON_KEY
+   - SUPABASE_SERVICE_ROLE_KEY
+
+🚂 PHASE 3: RAILWAY (15 min) - Web UI + Waiting
+─────────────────────────────────────────────────
+1. Go to railway.app
+2. New Project → Deploy from GitHub
+3. Authorize and select mentorship-hub repo
+4. Click Variables tab
+5. Add 3 environment variables from Supabase:
+   NEXT_PUBLIC_SUPABASE_URL = (from Supabase)
+   NEXT_PUBLIC_SUPABASE_ANON_KEY = (from Supabase)
+   SUPABASE_SERVICE_ROLE_KEY = (from Supabase)
+6. Click Deploy
+7. Wait for green "Success" checkmark (2-5 min)
+8. Copy your live URL from Settings → Domains
+   Format: https://mentorship-hub-production.up.railway.app
+
+🤖 PHASE 4: DISCORD BOT (10 min) - Your machine
+─────────────────────────────────────────────────
+1. Find Elevate-Bot repo (location: ?)
+2. Copy discord-mentorship-command.js → /commands/mentorship.js
+3. Edit line 25, replace URL with your Railway URL from Phase 3
+4. Run:
+   cd ~/path/to/Elevate-Bot
+   git add .
+   git commit -m "Add /mentorship-hub slash command"
+   git push origin main
+5. Wait for bot to redeploy
+6. Test in Discord: /mentorship-hub
+
+✅ TESTING (5 min)
+─────────────────────────────────────────────────
+Mentorship Hub:
+  □ Go to live URL
+  □ Sign up with test email
+  □ Create, edit, delete a note
+  □ Add a YouTube video
+  □ Mark video as watched
+  □ Log out and log back in (data persists)
+
+Discord Bot:
+  □ /mentorship-hub command appears
+  □ Embed displays correctly
+  □ Link opens mentorship hub
+  □ Non-admins see error (expected)
+
+═══════════════════════════════════════════════════════════════════════════
+TOTAL TIME: ~40 minutes from start to fully live
+
+FILES READY TO USE:
+  ✓ supabase-migrations.sql - Copy to Supabase SQL Editor
+  ✓ discord-mentorship-command.js - Copy to bot /commands directory
+  ✓ DEPLOYMENT_NEXT_STEPS.md - Read this first
+  ✓ FULL_DEPLOYMENT_CHECKLIST.md - Detailed step-by-step
+  ✓ DEPLOYMENT_SUMMARY.md - Overview and summary
+
+ELEVATE-BOT LOCATION: Not found automatically
+  → Check ~/Elevate-Bot, ~/code/Elevate-Bot, or provide path
+
+GITHUB REPO: Must be created first
+  → Go to github.com/new and create: mentorship-hub
+
+═══════════════════════════════════════════════════════════════════════════
+
+AFTER DEPLOYMENT:
+  1. Share /mentorship-hub command with team
+  2. Users click command → see link to mentorship hub
+  3. Each user's data is private (RLS enforced)
+  4. All data persists in Supabase
+  5. Automatic redeploy on git push (both apps)
+
+═══════════════════════════════════════════════════════════════════════════
+Questions? See FULL_DEPLOYMENT_CHECKLIST.md troubleshooting section
+═══════════════════════════════════════════════════════════════════════════
