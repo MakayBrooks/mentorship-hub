@@ -15,15 +15,15 @@ export default async function Home({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Mentorship Hub</h1>
-        <p className="text-gray-600">
+    <div className="min-h-screen bg-base-950 flex items-center justify-center px-4">
+      <div className="max-w-md w-full rounded-2xl border border-base-700/60 bg-base-850 p-8 text-center shadow-card animate-fade-up">
+        <h1 className="text-2xl font-semibold text-ink-100 mb-2">Mentorship Hub</h1>
+        <p className="text-ink-400 leading-relaxed">
           This is your private mentorship space. Open it from the link inside your
           mentorship ticket in Discord to get started.
         </p>
         {searchParams.error === 'invalid_link' && (
-          <p className="mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          <p className="mt-5 text-sm text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-lg px-4 py-3">
             That link has expired or is invalid. Head back to your Discord mentorship
             ticket for a fresh one.
           </p>

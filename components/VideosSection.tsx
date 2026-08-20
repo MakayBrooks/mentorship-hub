@@ -50,17 +50,18 @@ export default function VideosSection() {
     if (res.ok) setVideos(videos.filter((v) => v.id !== videoId))
   }
 
-  return (
-    <div className="p-6">
-      <h3 className="text-2xl font-bold mb-6">Video Watchlist</h3>
+  const inputClass =
+    'w-full px-4 py-2.5 rounded-lg bg-base-800 border border-base-700 text-ink-100 placeholder:text-ink-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50 transition-colors'
 
-      <form onSubmit={handleAddVideo} className="mb-8 p-4 bg-gray-50 rounded-lg">
+  return (
+    <div>
+      <form onSubmit={handleAddVideo} className="mb-8 p-5 rounded-2xl border border-base-700/60 bg-base-850 space-y-3">
         <input
           type="text"
           placeholder="Video title"
           value={videoTitle}
           onChange={(e) => setVideoTitle(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-blue-600"
+          className={inputClass}
           required
         />
         <input
@@ -68,46 +69,55 @@ export default function VideosSection() {
           placeholder="Video URL (YouTube, Vimeo, etc.)"
           value={videoUrl}
           onChange={(e) => setVideoUrl(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-blue-600"
+          className={inputClass}
           required
         />
         <button
           type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+          className="bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
         >
           Add Video
         </button>
       </form>
 
       {loading ? (
-        <p className="text-gray-600">Loading videos...</p>
+        <p className="text-ink-500 text-sm">Loading videos...</p>
       ) : videos.length === 0 ? (
-        <p className="text-gray-600">No videos in your watchlist. Add one to get started!</p>
+        <p className="text-ink-500 text-sm">No videos in your watchlist. Add one to get started!</p>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {videos.map((video) => (
-            <div key={video.id} className={`p-4 border rounded-lg hover:shadow-md transition ${
-              video.watched ? 'bg-green-50 border-green-200' : 'border-gray-200'
-            }`}>
-              <div className="flex justify-between items-start">
-                <div className="flex-1">
-                  <h4 className="text-lg font-semibold text-gray-900">{video.title}</h4>
-                  <p className="text-gray-600 text-sm mt-1 break-all">{video.videoUrl}</p>
-                  {video.watched && <span className="inline-block mt-2 bg-green-100 text-green-800 px-3 py-1 rounded text-sm">Watched</span>}
+            <div
+              key={video.id}
+              className={`p-4 rounded-2xl border transition-colors ${
+                video.watched
+                  ? 'border-emerald-500/25 bg-emerald-500/[0.04]'
+                  : 'border-base-700/60 bg-base-850 hover:border-base-600'
+              }`}
+            >
+              <div className="flex justify-between items-start gap-4">
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-base font-semibold text-ink-100">{video.title}</h4>
+                  <p className="text-ink-500 text-xs mt-1 break-all">{video.videoUrl}</p>
+                  {video.watched && (
+                    <span className="inline-block mt-2 text-xs font-medium text-emerald-400 bg-emerald-500/10 ring-1 ring-emerald-500/30 px-2.5 py-1 rounded-full">
+                      Watched
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="flex gap-2 mt-4">
                 {!video.watched && (
                   <button
                     onClick={() => handleMarkWatched(video.id)}
-                    className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition"
+                    className="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-md text-xs font-medium transition-colors"
                   >
                     Mark Watched
                   </button>
                 )}
                 <button
                   onClick={() => handleDeleteVideo(video.id)}
-                  className="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition"
+                  className="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 px-3 py-1 rounded-md text-xs font-medium transition-colors"
                 >
                   Delete
                 </button>

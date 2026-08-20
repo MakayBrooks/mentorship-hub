@@ -16,7 +16,12 @@ type UserRecord = {
   questionnaire: Record<string, string> | null
   questionnaireCompletedAt: string | null
 }
-type DB = { users: Record<string, UserRecord>; notes: Note[]; videos: Video[] }
+type ProgressRecord = {
+  checklist: Record<string, boolean>
+  completedModules: string[]
+  lastActivityAt: string | null
+}
+type DB = { users: Record<string, UserRecord>; notes: Note[]; videos: Video[]; progress: Record<string, ProgressRecord> }
 
 let writeQueue: Promise<unknown> = Promise.resolve()
 
@@ -27,11 +32,13 @@ function ensureDir() {
 
 function load(): DB {
   ensureDir()
-  if (!fs.existsSync(DATA_PATH)) return { users: {}, notes: [], videos: [] }
+  if (!fs.existsSync(DATA_PATH)) return { users: {}, notes: [], videos: [], progress: {} }
   try {
-    return JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'))
+    const db = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'))
+    if (!db.progress) db.progress = {}
+    return db
   } catch {
-    return { users: {}, notes: [], videos: [] }
+    return { users: {}, notes: [], videos: [], progress: {} }
   }
 }
 
@@ -140,5 +147,35 @@ export async function markVideoWatched(discordId: string, id: string) {
 export async function deleteVideo(discordId: string, id: string) {
   return mutate(db => {
     db.videos = db.videos.filter(v => !(v.id === id && v.discordId === discordId))
+  })
+}
+
+function emptyProgress(): ProgressRecord {
+  return { checklist: {}, completedModules: [], lastActivityAt: null }
+}
+
+export async function getProgress(discordId: string): Promise<ProgressRecord> {
+  const db = load()
+  return db.progress[discordId] || emptyProgress()
+}
+
+export async function setChecklistItem(discordId: string, itemId: string, checked: boolean) {
+  return mutate(db => {
+    if (!db.progress[discordId]) db.progress[discordId] = emptyProgress()
+    const p = db.progress[discordId]
+    if (checked) p.checklist[itemId] = true
+    else delete p.checklist[itemId]
+    p.lastActivityAt = new Date().toISOString()
+    return p
+  })
+}
+
+export async function completeModule(discordId: string, moduleId: string) {
+  return mutate(db => {
+    if (!db.progress[discordId]) db.progress[discordId] = emptyProgress()
+    const p = db.progress[discordId]
+    if (!p.completedModules.includes(moduleId)) p.completedModules.push(moduleId)
+    p.lastActivityAt = new Date().toISOString()
+    return p
   })
 }

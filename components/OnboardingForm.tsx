@@ -79,27 +79,32 @@ export default function OnboardingForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">{error}</div>
+        <div className="bg-rose-500/10 border border-rose-500/25 text-rose-300 px-4 py-3 rounded-lg text-sm">
+          {error}
+        </div>
       )}
 
       {QUESTIONS.map((q) => (
         <div key={q.key}>
-          <p className="font-semibold text-gray-900 mb-3">{q.label}</p>
+          <p className="font-semibold text-ink-100 mb-3">{q.label}</p>
           <div className="grid sm:grid-cols-2 gap-2">
-            {q.options.map((o) => (
-              <button
-                type="button"
-                key={o.value}
-                onClick={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))}
-                className={`text-left px-4 py-2 rounded-lg border transition ${
-                  answers[q.key] === o.value
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold'
-                    : 'border-gray-300 hover:border-blue-400'
-                }`}
-              >
-                {o.label}
-              </button>
-            ))}
+            {q.options.map((o) => {
+              const selected = answers[q.key] === o.value
+              return (
+                <button
+                  type="button"
+                  key={o.value}
+                  onClick={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))}
+                  className={`text-left px-4 py-2.5 rounded-lg border text-sm transition-all duration-150 ${
+                    selected
+                      ? 'border-brand-500 bg-brand-500/10 text-brand-300 font-semibold'
+                      : 'border-base-700 text-ink-300 hover:border-base-600 hover:bg-base-800'
+                  }`}
+                >
+                  {o.label}
+                </button>
+              )
+            })}
           </div>
         </div>
       ))}
@@ -107,7 +112,7 @@ export default function OnboardingForm() {
       <button
         type="submit"
         disabled={!allAnswered || submitting}
-        className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50"
+        className="w-full bg-brand-500 hover:bg-brand-600 text-white py-3 px-4 rounded-lg font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-glow"
       >
         {submitting ? 'Saving...' : 'Unlock My Mentorship Hub'}
       </button>
