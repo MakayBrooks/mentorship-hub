@@ -27,6 +27,10 @@ export default function ModuleWorkspace({
   const percent = Math.round((doneCount / phase.lessons.length) * 100)
   const allDone = doneCount === phase.lessons.length
 
+  // Lessons unlock in order — a lesson is reachable once the one before it
+  // has every checklist item checked off.
+  const isLessonUnlocked = (index: number) => index === 0 || isLessonDone(phase.lessons[index - 1])
+
   async function toggleItem(itemId: string, checked: boolean) {
     setChecklist((prev) => {
       const next = { ...prev }
@@ -89,15 +93,21 @@ export default function ModuleWorkspace({
             Lessons
           </div>
           <div className="thin-scroll max-h-[560px] overflow-y-auto">
-            {phase.lessons.map((lesson) => {
+            {phase.lessons.map((lesson, index) => {
               const done = isLessonDone(lesson)
               const active = lesson.id === activeLessonId
+              const unlocked = isLessonUnlocked(index)
               return (
                 <button
                   key={lesson.id}
-                  onClick={() => setActiveLessonId(lesson.id)}
+                  onClick={() => unlocked && setActiveLessonId(lesson.id)}
+                  disabled={!unlocked}
                   className={`w-full text-left px-4 py-3 flex items-center gap-3 border-l-2 transition-colors duration-150 ${
-                    active ? 'border-l-brand-500 bg-base-800' : 'border-l-transparent hover:bg-base-800/60'
+                    !unlocked
+                      ? 'border-l-transparent opacity-40 cursor-not-allowed'
+                      : active
+                      ? 'border-l-brand-500 bg-base-800'
+                      : 'border-l-transparent hover:bg-base-800/60'
                   }`}
                 >
                   <span
@@ -107,7 +117,7 @@ export default function ModuleWorkspace({
                         : 'bg-base-700 text-ink-500 ring-1 ring-base-600'
                     }`}
                   >
-                    {done ? '✓' : ''}
+                    {done ? '✓' : !unlocked ? '\u{1F512}' : ''}
                   </span>
                   <span className="flex-1 min-w-0">
                     <span
@@ -127,12 +137,22 @@ export default function ModuleWorkspace({
 
         <div className="space-y-5">
           <div className="rounded-2xl border border-base-700/60 bg-gradient-to-br from-base-800 to-base-900 aspect-video flex items-center justify-center relative overflow-hidden">
-            <div className="flex flex-col items-center gap-3 text-ink-500">
-              <div className="w-14 h-14 rounded-full bg-base-700/80 flex items-center justify-center text-xl">
-                &#9658;
+            {activeLesson.hasVideo ? (
+              <video
+                key={activeLesson.id}
+                controls
+                preload="metadata"
+                className="w-full h-full"
+                src={`/api/lesson-video/${activeLesson.id}`}
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-3 text-ink-500">
+                <div className="w-14 h-14 rounded-full bg-base-700/80 flex items-center justify-center text-xl">
+                  &#9658;
+                </div>
+                <span className="text-sm">Video coming soon</span>
               </div>
-              <span className="text-sm">Video coming soon</span>
-            </div>
+            )}
           </div>
 
           <div className="rounded-2xl border border-base-700/60 bg-base-850 p-5">

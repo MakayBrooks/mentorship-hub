@@ -4,6 +4,7 @@ export type Lesson = {
   title: string
   durationMinutes: number
   checklist: ChecklistItem[]
+  hasVideo?: boolean
 }
 export type Phase = {
   id: string
@@ -77,7 +78,11 @@ export const PHASES: Phase[] = [
     description: 'Welcome to Elevate. Learn how the hub works and set yourself up for the mentorship ahead.',
     icon: '\u{1F44B}',
     accent: 'rose',
-    lessons: lessons(1, 'intro', 1),
+    lessons: [
+      { id: 'intro-1', title: 'Lesson 1', durationMinutes: 1, hasVideo: true, checklist: [{ id: 'intro-1-c1', label: 'Watch the full lesson' }] },
+      { id: 'intro-2', title: 'Lesson 2', durationMinutes: 1, hasVideo: true, checklist: [{ id: 'intro-2-c1', label: 'Watch the full lesson' }] },
+      { id: 'intro-3', title: 'Lesson 3', durationMinutes: 1, hasVideo: true, checklist: [{ id: 'intro-3-c1', label: 'Watch the full lesson' }] },
+    ],
   },
   {
     id: 'mindset',
